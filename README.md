@@ -1,63 +1,92 @@
-[Visitar](https://skti-dev-python-chatbot.streamlit.app/)
-
-![image](https://github.com/user-attachments/assets/1c574a48-2961-4a82-a2fb-1dd28845ca28)
-![image](https://github.com/user-attachments/assets/864841d0-d8cf-4155-9c13-a98ba5312c40)
-
 # Chatbot Technova
 
-Este é um chatbot simples desenvolvido para responder perguntas sobre a TechNova Solutions(empresa fictícia). O chatbot utiliza a biblioteca Langchain e a API Groq para fornecer respostas baseadas em uma base de conhecimento.
+![Tela do chatbot](https://github.com/user-attachments/assets/1c574a48-2961-4a82-a2fb-1dd28845ca28)
+![Exemplo de conversa](https://github.com/user-attachments/assets/864841d0-d8cf-4155-9c13-a98ba5312c40)
+
+Chatbot em Streamlit que responde perguntas sobre a TechNova Solutions (empresa fictícia) usando RAG: os trechos mais relevantes de uma base de conhecimento são recuperados com LangChain + ChromaDB e enviados ao modelo da Groq.
+
+**Demo:** [skti-dev-python-chatbot.streamlit.app](https://skti-dev-python-chatbot.streamlit.app/)
+
+## Funcionalidades
+
+- Interface de chat em Streamlit com histórico da conversa na sessão.
+- Base de conhecimento carregada de `base_de_conhecimento.txt` (o código também aceita arquivos `.pdf`).
+- Texto dividido em trechos de 1000 caracteres (sobreposição de 100) e indexado com embeddings `sentence-transformers/all-MiniLM-L6-v2` no ChromaDB (`chroma_db/`).
+- Busca dos 3 trechos mais similares à pergunta, usados como contexto para o modelo `llama3-8b-8192` via Groq.
 
 ## Estrutura do Projeto
 
-chatbot_technova ├── base_de_conhecimento.txt ├── config.py ├── main.py ├── requirements.txt
+```
+python-chatbot/
+├── .devcontainer/devcontainer.json
+├── chroma_db/                  # banco vetorial persistido pelo Chroma
+├── base_de_conhecimento.txt
+├── config.py
+├── main.py
+└── requirements.txt
+```
 
-- `base_de_conhecimento.txt`: Arquivo de texto contendo a base de conhecimento.
-- `config.py`: Arquivo de configuração para carregar variáveis de ambiente.
-- `main.py`: Arquivo principal que contém a lógica do chatbot.
-- `requirements.txt`: Arquivo com as dependências do projeto.
+- `base_de_conhecimento.txt`: texto com as informações da empresa fictícia.
+- `config.py`: carrega as variáveis de ambiente (via `python-dotenv`) e valida a `GROQ_API_KEY`.
+- `main.py`: aplicação Streamlit com a lógica do chatbot.
+- `requirements.txt`: dependências do projeto.
 
-## Pré-requisitos
+## Requisitos
 
-- Python 3.7 ou superior
-- Pip (gerenciador de pacotes do Python)
+- Python 3.11 (versão usada no devcontainer do projeto)
+- pip
+- Uma chave de API da [Groq](https://console.groq.com/)
 
 ## Instalação
 
 1. Clone o repositório:
 
 ```bash
-git clone https://github.com/seu-usuario/chatbot_technova.git
-cd chatbot_technova
+git clone https://github.com/skti-dev/python-chatbot.git
+cd python-chatbot
 ```
 
-2. Crie um ambiente virtual (se necessário):
+2. Crie e ative um ambiente virtual:
 
-```python-repl
-python-mvenvvenvsourcevenv/bin/activate  # No Windows, use venv\Scripts\activate
+```bash
+python -m venv venv
+source venv/bin/activate   # No Windows: venv\Scripts\activate
 ```
 
 3. Instale as dependências:
 
-```python
+```bash
 pip install -r requirements.txt
 ```
 
-4. Crie um arquivo `.env` na raiz do projeto e adicione sua chave de API Groq:
+4. Copie o arquivo de exemplo e preencha sua chave:
 
-```
-GROQ_API_KEY=your_groq_api_key
+```bash
+cp .env.example .env
 ```
 
 ## Uso
 
 1. Execute o aplicativo Streamlit:
 
-**streamlit** **run** **main.py**
+```bash
+streamlit run main.py
+```
 
-2. Abra o navegador e acesse `http://localhost:8501` para interagir com o chatbot.
+2. Acesse `http://localhost:8501` no navegador para conversar com o chatbot.
+
+## Variáveis de Ambiente
+
+| Variável       | Obrigatória | Descrição                                   |
+| -------------- | ----------- | ------------------------------------------- |
+| `GROQ_API_KEY` | Sim         | Chave da API da Groq usada pelo modelo LLM. |
 
 ## Personalização
 
-- Para alterar a base de conhecimento, edite o arquivo `base_de_conhecimento.txt` ou substitua-o por um arquivo PDF.
+- Para alterar a base de conhecimento, edite `base_de_conhecimento.txt`. Para usar um PDF, ajuste o caminho `file_path` em `main.py` para apontar para o arquivo `.pdf`.
+
+## Licença
+
+Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
 
 > Desenvolvido por _Augusto Seabra_
